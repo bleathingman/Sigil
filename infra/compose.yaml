@@ -1,0 +1,50 @@
+# Local development dependencies. Not for production use.
+name: sigil
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: sigil
+      POSTGRES_PASSWORD: sigil
+      POSTGRES_DB: sigil
+    ports:
+      - '127.0.0.1:${SIGIL_PG_PORT:-5432}:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U sigil -d sigil']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    # Valkey: BSD-licensed, Redis-protocol compatible (works with ioredis and BullMQ).
+    image: valkey/valkey:8-alpine
+    command: ['valkey-server', '--appendonly', 'yes']
+    ports:
+      - '127.0.0.1:${SIGIL_REDIS_PORT:-6379}:6379'
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ['CMD', 'valkey-cli', 'ping']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  mailpit:
+    # Catches all outgoing email. Web UI: http://localhost:8025
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - '127.0.0.1:${SIGIL_SMTP_PORT:-1025}:1025'
+      - '127.0.0.1:${SIGIL_MAILPIT_PORT:-8025}:8025'
+    healthcheck:
+      test: ['CMD', '/mailpit', 'readyz']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pgdata:
+  redisdata:

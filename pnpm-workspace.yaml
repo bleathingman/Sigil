@@ -1,0 +1,16 @@
+packages:
+  - apps/*
+  - packages/*
+  - e2e
+
+# Supply-chain guard: never install a package version published less than 7 days ago.
+# Most malicious npm releases are detected and unpublished within that window.
+minimumReleaseAge: 10080
+
+# Only these dependencies may run install scripts.
+onlyBuiltDependencies:
+  - '@prisma/engines'
+  - prisma
+  - esbuild
+  - sharp
+  - '@tailwindcss/oxide'
